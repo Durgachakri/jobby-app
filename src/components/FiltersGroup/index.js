@@ -1,130 +1,156 @@
-import {BsSearch} from 'react-icons/bs'
-
-// eslint-disable-next-line import/extensions
-import ProfileDetails from '../ProfileDetails'
 import './index.css'
 
+const employmentTypesList = [
+  {
+    label: 'Full Time',
+    employmentTypeId: 'FULLTIME',
+  },
+  {
+    label: 'Part Time',
+    employmentTypeId: 'PARTTIME',
+  },
+  {
+    label: 'Freelance',
+    employmentTypeId: 'FREELANCE',
+  },
+  {
+    label: 'Internship',
+    employmentTypeId: 'INTERNSHIP',
+  },
+]
+
+const salaryRangesList = [
+  {
+    salaryRangeId: '1000000',
+    label: '10 LPA and above',
+  },
+  {
+    salaryRangeId: '2000000',
+    label: '20 LPA and above',
+  },
+  {
+    salaryRangeId: '3000000',
+    label: '30 LPA and above',
+  },
+  {
+    salaryRangeId: '4000000',
+    label: '40 LPA and above',
+  },
+]
+
+const locationsList = [
+  {
+    locationId: 'HYDERABAD',
+    label: 'Hyderabad',
+  },
+  {
+    locationId: 'DELHI',
+    label: 'Delhi',
+  },
+]
+
 const FiltersGroup = props => {
-  const onChangeSearchInput = event => {
-    const {changeSearchInput} = props
-    changeSearchInput(event)
+  const renderEmploymentTypesList = () => {
+    const {updateEmploymentTypesChecked} = props
+
+    return employmentTypesList.map(eachType => {
+      const updateTypeslist = () =>
+        updateEmploymentTypesChecked(eachType.employmentTypeId)
+
+      return (
+        <li className="fliters-list-item" key={eachType.employmentTypeId}>
+          <input
+            type="checkbox"
+            className="checkbox-input"
+            id={eachType.employmentTypeId}
+            onChange={updateTypeslist}
+          />
+          <label htmlFor={eachType.employmentTypeId} className="filter-label">
+            {eachType.label}
+          </label>
+        </li>
+      )
+    })
   }
 
-  const onEnterSearchInput = event => {
-    const {getJobs} = props
-    if (event.key === 'Enter') {
-      getJobs()
-    }
+  const renderEmploymentTypes = () => (
+    <>
+      <h1 className="filter-heading">Type of Employment</h1>
+      <ul className="filters-list">{renderEmploymentTypesList()}</ul>
+    </>
+  )
+
+  const renderSalaryRangesList = () => {
+    const {updateSalaryRangeId, activeSalaryRangeId} = props
+
+    return salaryRangesList.map(eachRange => {
+      const onChangeRange = () => updateSalaryRangeId(eachRange.salaryRangeId)
+
+      const isChecked = eachRange.salaryRangeId === activeSalaryRangeId
+
+      return (
+        <li className="fliters-list-item" key={eachRange.salaryRangeId}>
+          <input
+            type="radio"
+            className="checkbox-input"
+            id={eachRange.salaryRangeId}
+            name="salary ranges"
+            onChange={onChangeRange}
+            checked={isChecked}
+          />
+          <label htmlFor={eachRange.salaryRangeId} className="filter-label">
+            {eachRange.label}
+          </label>
+        </li>
+      )
+    })
   }
 
-  const renderSearchInput = () => {
-    const {getJobs, searchInput} = props
-    return (
-      <div className="search-input-container">
-        <input
-          type="search"
-          className="search-input"
-          placeholder="Search"
-          value={searchInput}
-          onChange={onChangeSearchInput}
-          onKeyDown={onEnterSearchInput}
-        />
-        <button
-          aria-label="Save"
-          type="button"
-          id="searchButton"
-          className="search-button-container"
-          onClick={getJobs}
-        >
-          <BsSearch className="search-icon" />
-        </button>
-      </div>
-    )
+  const renderSalaryRangesTypes = () => (
+    <>
+      <h1 className="filter-heading">Salary Range</h1>
+      <ul className="filters-list">{renderSalaryRangesList()}</ul>
+    </>
+  )
+
+  const renderLocationsList = () => {
+    const {updateLocationsChecked} = props
+
+    return locationsList.map(eachLocation => {
+      const onChangeLocation = () => updateLocationsChecked(eachLocation.label)
+
+      return (
+        <li className="fliters-list-item" key={eachLocation.locationId}>
+          <input
+            type="checkbox"
+            className="checkbox-input"
+            id={eachLocation.locationId}
+            onChange={onChangeLocation}
+          />
+          <label htmlFor={eachLocation.locationId} className="filter-label">
+            {eachLocation.label}
+          </label>
+        </li>
+      )
+    })
   }
 
-  const renderTypeOfEmployment = () => {
-    const {employmentTypesList} = props
-    return (
-      <div className="employment-type-container">
-        <h1 className="employment-type-heading"> Type of Employment</h1>
-        <ul className="employee-type-list-container">
-          {employmentTypesList.map(eachEmployeeType => {
-            const {changeEmployeeList} = props
-            const onSelectEmployeeType = event => {
-              changeEmployeeList(event.target.value)
-            }
-            return (
-              <li
-                className="employee-item"
-                key={eachEmployeeType.employmentTypeId}
-                onChange={onSelectEmployeeType}
-              >
-                <input
-                  type="checkbox"
-                  id={eachEmployeeType.employmentTypeId}
-                  className="check-input"
-                  value={eachEmployeeType.employmentTypeId}
-                />
-                <label
-                  htmlFor={eachEmployeeType.employmentTypeId}
-                  className="check-label"
-                >
-                  {eachEmployeeType.label}
-                </label>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-    )
-  }
-
-  const renderSalaryRange = () => {
-    const {salaryRangesList} = props
-    return (
-      <div className="salary-range-container">
-        <h1 className="salary-range-heading">Salary Range</h1>
-        <ul className="salary-range-list-container">
-          {salaryRangesList.map(eachSalary => {
-            const {changeSalary} = props
-            const onClickSalary = () => {
-              changeSalary(eachSalary.salaryRangeId)
-            }
-            return (
-              <li
-                className="salary-item"
-                key={eachSalary.salaryRangeId}
-                onClick={onClickSalary}
-              >
-                <input
-                  type="radio"
-                  id={eachSalary.salaryRangeId}
-                  name="salary"
-                  className="check-input"
-                />
-                <label
-                  htmlFor={eachSalary.salaryRangeId}
-                  className="check-label"
-                >
-                  {eachSalary.label}
-                </label>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-    )
-  }
+  const renderLocations = () => (
+    <>
+      <h1 className="filter-heading">Location</h1>
+      <ul className="filters-list">{renderLocationsList()}</ul>
+    </>
+  )
 
   return (
     <div className="filters-group-container">
-      {renderSearchInput()}
-      <ProfileDetails />
-      <hr className="horizontal-line" />
-      {renderTypeOfEmployment()}
-      <hr className="horizontal-line" />
-      {renderSalaryRange()}
+      {renderEmploymentTypes()}
+      <hr className="separator" />
+      {renderLocations()}
+      <hr className="separator" />
+      {renderSalaryRangesTypes()}
     </div>
   )
 }
+
 export default FiltersGroup

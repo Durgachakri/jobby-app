@@ -1,6 +1,5 @@
-import {Component} from 'react'
 import Loader from 'react-loader-spinner'
-import Cookies from 'js-cookie'
+import 'react-loader-spinner/dist/loader/css/react-spinner-loader.css'
 import './index.css'
 
 const apiStatusConstants = {
@@ -10,85 +9,53 @@ const apiStatusConstants = {
   inProgress: 'IN_PROGRESS',
 }
 
-class ProfileCard extends Component {
-  state = {
-    profileData: [],
-    apiStatus: apiStatusConstants.initial,
-  }
+const ProfileDetails = props => {
+  const renderProfile = () => {
+    const {profileDetails} = props
+    const {name, profileImageUrl, shortBio} = profileDetails
 
-  componentDidMount() {
-    this.getProfile()
-  }
-
-  getProfile = async () => {
-    this.setState({apiStatus: apiStatusConstants.inProgress})
-    const token = Cookies.get('jwt_token')
-    const apiUrl = 'https://apis.ccbp.in/profile'
-    const options = {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      method: 'GET',
-    }
-    const response = await fetch(apiUrl, options)
-    if (response.ok === true) {
-      const data = await response.json()
-      const profileData = {
-        name: data.profile_details.name,
-        profileImageUrl: data.profile_details.profile_image_url,
-        shortBio: data.profile_details.short_bio,
-      }
-      this.setState({apiStatus: apiStatusConstants.success, profileData})
-    } else {
-      this.setState({apiStatus: apiStatusConstants.failure})
-    }
-  }
-
-  renderProfileView = () => {
-    const {profileData} = this.state
-    const {name, profileImageUrl, shortBio} = profileData
     return (
-      <div className="profile-success-container">
-        <img src={profileImageUrl} alt="profile" className="profile-img" />
-        <h1 className="profile-heading">{name}</h1>
+      <div className="profile-details-container">
+        <img src={profileImageUrl} alt="profile" className="profile-image" />
+        <h1 className="profile-name">{name}</h1> {/* ✅ dynamic name */}
         <p className="profile-bio">{shortBio}</p>
       </div>
     )
   }
 
-  renderFailureView = () => (
-    <div className="profile-error-view-container">
-      <button
-        type="button"
-        id="button"
-        className="profile-failure-button"
-        onClick={this.getProfile}
-      >
-        Retry
-      </button>
-    </div>
-  )
+  const renderProfileFailure = () => {
+    const {getProfileDetails} = props
+    return (
+      <div className="profile-failure-container">
+        <button
+          className="retry-button"
+          type="button"
+          onClick={getProfileDetails}
+        >
+          Retry
+        </button>
+      </div>
+    )
+  }
 
-  renderLoadingView = () => (
-    <div className="profile-loader-container " id="loader">
+  const renderProfileLoader = () => (
+    <div className="loader-container-profile" data-testid="loader">
       <Loader type="ThreeDots" color="#ffffff" height="50" width="50" />
     </div>
   )
 
-  render() {
-    const {apiStatus} = this.state
+  const {profileApiStatus} = props
 
-    switch (apiStatus) {
-      case apiStatusConstants.success:
-        return this.renderProfileView()
-      case apiStatusConstants.failure:
-        return this.renderFailureView()
-      case apiStatusConstants.inProgress:
-        return this.renderLoadingView()
-      default:
-        return null
-    }
+  switch (profileApiStatus) {
+    case apiStatusConstants.inProgress:
+      return renderProfileLoader()
+    case apiStatusConstants.success:
+      return renderProfile()
+    case apiStatusConstants.failure:
+      return renderProfileFailure()
+    default:
+      return null
   }
 }
 
-export default ProfileCard
+export default ProfileDetails
